@@ -99,7 +99,18 @@
       color: #8b6575;
       font-size: .9rem;
     }
-    @media (max-width: 520px) {
+
+    .admin-link { background: #fff; border: 2px solid var(--pink); color: var(--pink-dark); margin-left: 8px; cursor: pointer; font: inherit; font-weight: bold; padding: 9px 15px; border-radius: 999px; }
+    .admin-panel { display:none; max-width:650px; margin:24px auto; padding:24px; text-align:left; background:#fff; border:1px solid #f2bfd2; border-radius:20px; }
+    .admin-panel.open { display:block; }
+    .admin-panel label { display:block; margin:12px 0 5px; font-weight:bold; }
+    .admin-panel input, .admin-panel textarea { width:100%; padding:11px; border:1px solid #e8bfd0; border-radius:10px; font:inherit; }
+    .admin-panel button { margin-top:14px; border:0; cursor:pointer; }
+    .product-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:18px; max-width:900px; margin:28px auto 0; text-align:left; }
+    .product-card { background:white; border:1px solid #f4d4e0; border-radius:18px; padding:15px; overflow:hidden; }
+    .product-card img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:12px; }
+    .product-card h3 { color:var(--pink-dark); margin:10px 0 5px; }
+\n    @media (max-width: 520px) {
       header { justify-content: center; text-align: center; }
       nav a { margin: 0 8px; }
       .hero { padding-top: 58px; }
@@ -127,7 +138,8 @@
     <section id="shop">
       <h2>Our Kawaii Shop 🎀</h2>
       <p class="intro">Something adorable is coming soon. We're waiting for our first collection!</p>
-      <div class="empty-shop">
+      <div id="product-grid" class="product-grid"></div>
+      <div class="empty-shop" id="empty-shop">
         <div class="heart" aria-hidden="true">♡</div>
         <h3>Our shelves are getting ready!</h3>
         <p>No products have been added yet. When you send your item photos, we'll add them here.</p>
@@ -142,5 +154,61 @@
   </main>
 
   <footer>Made with ♡ and a little sprinkle of kawaii magic.</footer>
+
+<script>
+function toggleAdmin() {
+  const panel = document.getElementById('admin-panel');
+  panel.classList.toggle('open');
+  if (panel.classList.contains('open')) panel.scrollIntoView({behavior:'smooth', block:'center'});
+}
+function getProducts() {
+  try { return JSON.parse(localStorage.getItem('kawaiiProducts') || '[]'); } catch { return []; }
+}
+function renderProducts() {
+  const products = getProducts();
+  const grid = document.getElementById('product-grid');
+  const empty = document.getElementById('empty-shop');
+  grid.innerHTML = '';
+  empty.style.display = products.length ? 'none' : 'block';
+  products.forEach(product => {
+    const card = document.createElement('article');
+    card.className = 'product-card';
+    const img = document.createElement('img');
+    img.src = product.photo; img.alt = product.name;
+    const title = document.createElement('h3'); title.textContent = product.name;
+    const desc = document.createElement('p'); desc.textContent = product.description || '';
+    const price = document.createElement('strong'); price.textContent = '$15.00';
+    card.append(img, title, desc, price); grid.append(card);
+  });
+}
+document.getElementById('product-form').addEventListener('submit', function(event) {
+  event.preventDefault();
+  const file = document.getElementById('product-photo').files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) {
+    document.getElementById('admin-message').textContent = 'Please choose a photo smaller than 2 MB.';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function() {
+    const products = getProducts();
+    products.push({
+      name: document.getElementById('product-name').value.trim(),
+      description: document.getElementById('product-description').value.trim(),
+      photo: reader.result
+    });
+    try {
+      localStorage.setItem('kawaiiProducts', JSON.stringify(products));
+      renderProducts();
+      document.getElementById('product-form').reset();
+      document.getElementById('admin-message').textContent = 'Your product was added in this browser! ♡';
+    } catch {
+      document.getElementById('admin-message').textContent = 'This photo is too large for browser storage. Please use a smaller image.';
+    }
+  };
+  reader.readAsDataURL(file);
+});
+renderProducts();
+</script>
 </body>
 </html>
