@@ -130,7 +130,7 @@
 
   <section id="admin-panel" class="admin-panel" aria-label="Add a product">
     <h2>Add a kawaii item ♡</h2>
-    <p>Add a keychain or another cute item. Every item is shown at $15.00.</p>
+    <p>Add a keychain or another cute item. Every item is shown at $4.00.</p>
     <form id="product-form">
       <label for="product-name">Product name</label>
       <input id="product-name" type="text" placeholder="e.g. Pink bunny keychain" required>
@@ -160,7 +160,7 @@
         <div class="heart" aria-hidden="true">♡</div>
         <h3>Our shelves are getting ready!</h3>
         <p>No products have been added yet. When you send your item photos, we'll add them here.</p>
-        <div class="note">Planned price for every item: $15.00</div>
+        <div class="note">Planned price for every item: $4.00</div>
       </div>
     </section>
 
@@ -194,7 +194,7 @@ function renderProducts() {
     img.src = product.photo; img.alt = product.name;
     const title = document.createElement('h3'); title.textContent = product.name;
     const desc = document.createElement('p'); desc.textContent = product.description || '';
-    const price = document.createElement('strong'); price.textContent = '$15.00';
+    const price = document.createElement('strong'); price.textContent = '$4.00';
     card.append(img, title, desc, price); grid.append(card);
   });
 }
