@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff0f5"><title>Checkout | Kawaii Items ♡</title>
+<style>
+:root{--pink:#f6a9c5;--dark:#d96b96;--light:#fff0f5;--cream:#fffaf4;--ink:#684b59}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:"Trebuchet MS",Arial,sans-serif}
+header{padding:18px 6%;background:var(--light);border-bottom:1px solid #f7d5e2;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-weight:bold;color:var(--dark);font-size:1.3rem}a{color:var(--dark);font-weight:bold;text-decoration:none}
+main{max-width:680px;margin:34px auto;padding:0 18px 50px}h1,h2{color:var(--dark);text-align:center}
+.panel{background:white;border:1px solid #f2bfd2;border-radius:18px;padding:20px;margin:16px 0}
+.line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #f8e3eb}
+.total{font-size:1.3rem;color:var(--dark);font-weight:bold;text-align:right;padding-top:14px}
+label{display:block;font-weight:bold;margin:12px 0 5px}input,textarea{width:100%;padding:12px;border:1px solid #e8bfd0;border-radius:10px;font:inherit}
+.button{display:block;width:100%;border:0;border-radius:999px;padding:14px;background:var(--pink);color:white;font-weight:bold;font-size:1rem;cursor:pointer;margin-top:14px}
+.notice{line-height:1.6;text-align:center;color:#8b6575}.warning{background:#fff7e8;border:1px solid #f1d6a8;padding:14px;border-radius:12px;line-height:1.55}
+#payment-step{display:none}#payment-step.open{display:block}
+</style></head>
+<body><header><div class="logo">♡ Kawaii Items</div><a href="cart.html">← Back to cart</a></header>
+<main><h1>Checkout ♡</h1><p class="notice">Review your order and enter your delivery details.</p>
+<section class="panel"><h2>Your order</h2><div id="order-lines"></div><div class="total">Subtotal: $<span id="order-total">0.00</span></div></section>
+<form id="details-form" class="panel">
+<h2>Delivery details</h2>
+<label for="name">Full name</label><input id="name" autocomplete="name" required>
+<label for="email">Email address</label><input id="email" type="email" autocomplete="email" required>
+<label for="address">Shipping address</label><textarea id="address" rows="3" autocomplete="street-address" required></textarea>
+<button class="button" type="submit">Confirm order details ♡</button>
+</form>
+<section id="payment-step" class="panel"><h2>Payment</h2>
+<p class="warning">Your order details are ready, but card payments are not connected yet. To accept credit cards safely, this shop needs a secure payment provider checkout. Do not enter or send card numbers on this website.</p>
+<p class="notice">No payment has been taken and your order has not been placed.</p>
+</section>
+</main>
+<script>
+function cart(){try{return JSON.parse(localStorage.getItem("kawaiiCart")||"[]").filter(x=>!(/sponge\\s*bob|spongebob/i.test(String(x.name||""))))}catch{return[]}}
+const items=cart(), lines=document.getElementById("order-lines");
+let total=0;
+items.forEach(item=>{const q=Number(item.quantity)||1,p=Number(item.price)||4;total+=q*p;const row=document.createElement("div");row.className="line";const name=document.createElement("span");name.textContent=item.name+" × "+q;const price=document.createElement("strong");price.textContent="$"+(q*p).toFixed(2);row.append(name,price);lines.append(row)});
+document.getElementById("order-total").textContent=total.toFixed(2);
+if(!items.length){lines.textContent="Your cart is empty. ";const link=document.createElement("a");link.href="index.html#shop";link.textContent="Return to shop";lines.append(link);document.getElementById("details-form").hidden=true}
+document.getElementById("details-form").addEventListener("submit",function(e){e.preventDefault();if(!items.length)return;document.getElementById("payment-step").classList.add("open");document.getElementById("payment-step").scrollIntoView({behavior:"smooth"});});
+</script></body></html>
