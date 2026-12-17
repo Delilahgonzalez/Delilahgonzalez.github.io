@@ -217,7 +217,11 @@ function addToCart(index) {
   else cart.push({name: product.name, photo: product.photo, price: 4, quantity: 1});
   saveCart(cart);
   renderCart();
-  window.location.href = "cart.html";
+  const button = document.querySelector('.cart-top-button');
+  if (button) {
+    const original = button.textContent;
+    button.setAttribute('aria-label', 'Item added to cart. Open cart whenever you are ready.');
+  }
 }
 function changeQuantity(index, amount) {
   const cart = getCart();
