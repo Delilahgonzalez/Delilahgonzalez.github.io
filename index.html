@@ -198,8 +198,16 @@ function toggleAdmin() {
   panel.classList.toggle('open');
   if (panel.classList.contains('open')) panel.scrollIntoView({behavior:'smooth', block:'center'});
 }
+function isSpongeBobProduct(item) {
+  return /sponge\s*bob|spongebob/i.test(String(item && item.name || ""));
+}
 function getCart() {
-  try { return JSON.parse(localStorage.getItem("kawaiiCart") || "[]"); } catch { return []; }
+  try {
+    const cart = JSON.parse(localStorage.getItem("kawaiiCart") || "[]");
+    const cleaned = cart.filter(item => !isSpongeBobProduct(item));
+    if (cleaned.length !== cart.length) localStorage.setItem("kawaiiCart", JSON.stringify(cleaned));
+    return cleaned;
+  } catch { return []; }
 }
 function saveCart(cart) { localStorage.setItem("kawaiiCart", JSON.stringify(cart)); }
 function addToCart(index) {
@@ -249,7 +257,12 @@ function renderCart() {
   });
 }
 function getProducts() {
-  try { return JSON.parse(localStorage.getItem('kawaiiProducts') || '[]'); } catch { return []; }
+  try {
+    const products = JSON.parse(localStorage.getItem('kawaiiProducts') || '[]');
+    const cleaned = products.filter(product => !isSpongeBobProduct(product));
+    if (cleaned.length !== products.length) localStorage.setItem('kawaiiProducts', JSON.stringify(cleaned));
+    return cleaned;
+  } catch { return []; }
 }
 function renderProducts() {
   const products = getProducts();
