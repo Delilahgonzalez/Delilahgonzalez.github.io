@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff0f5"><title>Your Cart | Kawaii Items ♡</title>
+<style>
+:root{--pink:#f6a9c5;--dark:#d96b96;--light:#fff0f5;--cream:#fffaf4;--ink:#684b59}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:"Trebuchet MS",Arial,sans-serif}
+header{padding:20px 6%;background:var(--light);border-bottom:1px solid #f7d5e2;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:1.3rem;font-weight:bold;color:var(--dark)}a{color:var(--dark);font-weight:bold;text-decoration:none}
+main{max-width:760px;margin:38px auto;padding:0 18px 50px}h1,h2{color:var(--dark);text-align:center}
+#cart-items{display:grid;gap:12px}.cart-line{display:flex;align-items:center;justify-content:space-between;gap:12px;background:white;border:1px solid #f4d4e0;border-radius:15px;padding:12px}
+.info{display:flex;align-items:center;gap:12px}.info img{width:68px;height:68px;object-fit:cover;border-radius:10px}
+.controls button{border:0;background:var(--light);color:var(--dark);padding:8px 12px;border-radius:9px;font-size:1rem}
+.summary{margin:20px 0;padding:22px;text-align:center;background:var(--light);border:2px solid #f2bfd2;border-radius:18px}
+.summary strong{font-size:1.5rem;color:var(--dark)}.button{display:block;width:100%;border:0;border-radius:999px;padding:14px;background:var(--pink);color:white;font-weight:bold;font-size:1rem;cursor:pointer;margin-top:12px}
+.secondary{background:white;color:var(--dark);border:2px solid var(--pink)}#checkout-form{display:none;background:white;border:1px solid #f2bfd2;border-radius:18px;padding:20px;margin-top:20px}
+#checkout-form.open{display:block}label{display:block;margin:12px 0 5px;font-weight:bold}input,textarea{width:100%;padding:12px;border:1px solid #e8bfd0;border-radius:10px;font:inherit}
+.notice{text-align:center;line-height:1.6;color:#8b6575}
+</style></head>
+<body>
+<header><div class="logo">♡ Kawaii Items</div><a href="index.html">← Back to shop</a></header>
+<main><h1>Your Shopping Cart 🛒</h1><p class="notice">Your cart has its own page now! Your items stay here while you shop.</p>
+<div id="cart-items"></div><p id="cart-empty" class="notice">Your cart is empty. <a href="index.html#shop">Go find something cute ♡</a></p>
+<div class="summary"><div>Subtotal</div><strong>$<span id="cart-total">0.00</span></strong><p>Shipping and any applicable taxes are not included.</p></div>
+<button class="button secondary" type="button" onclick="clearCart()">Clear cart</button>
+<button class="button" type="button" onclick="showCheckout()">Checkout ♡</button>
+<form id="checkout-form" onsubmit="submitOrder(event)"><h2>Checkout details</h2>
+<p class="notice">Add your contact and delivery details to prepare your order.</p>
+<label for="customer-name">Your name</label><input id="customer-name" required>
+<label for="customer-email">Email address</label><input id="customer-email" type="email" required>
+<label for="customer-address">Shipping address</label><textarea id="customer-address" rows="3" required></textarea>
+<button class="button" type="submit">Prepare my order</button>
+<p id="checkout-message" class="notice" aria-live="polite"></p>
+</form></main>
+<script>
+function getCart(){try{return JSON.parse(localStorage.getItem("kawaiiCart")||"[]").filter(x=>!(/sponge\s*bob|spongebob/i.test(String(x.name||""))))}catch{return[]}}
+function saveCart(c){localStorage.setItem("kawaiiCart",JSON.stringify(c))}
+function renderCart(){const c=getCart(),box=document.getElementById("cart-items");box.innerHTML="";document.getElementById("cart-empty").style.display=c.length?"none":"block";let total=0;c.forEach((x,i)=>{total+=Number(x.price||4)*Number(x.quantity||1);const line=document.createElement("div");line.className="cart-line";const info=document.createElement("div");info.className="info";if(x.photo){const img=document.createElement("img");img.src=x.photo;img.alt=x.name;info.append(img)}const name=document.createElement("div");name.innerHTML="<strong></strong><div></div><b></b>";name.children[0].textContent=x.name;name.children[1].textContent="$4.00 each";name.children[2].textContent="Item subtotal: $"+(4*x.quantity).toFixed(2);info.append(name);const controls=document.createElement("div");controls.className="controls";const minus=document.createElement("button");minus.textContent="−";minus.onclick=()=>changeQty(i,-1);const qty=document.createElement("strong");qty.textContent=" "+x.quantity+" ";const plus=document.createElement("button");plus.textContent="+";plus.onclick=()=>changeQty(i,1);controls.append(minus,qty,plus);line.append(info,controls);box.append(line)});document.getElementById("cart-total").textContent=total.toFixed(2)}
+function changeQty(i,n){const c=getCart();if(!c[i])return;c[i].quantity+=n;if(c[i].quantity<1)c.splice(i,1);saveCart(c);renderCart()}
+function clearCart(){saveCart([]);renderCart()}
+function showCheckout(){if(!getCart().length){alert("Your cart is empty!");return}document.getElementById("checkout-form").classList.add("open");document.getElementById("checkout-form").scrollIntoView({behavior:"smooth"})}
+function submitOrder(e){e.preventDefault();document.getElementById("checkout-message").textContent="Your details are filled in, but online payment and order delivery are not connected yet. The shop owner needs to add a checkout/order destination before customers can place paid orders."}
+renderCart();
+</script></body></html>
