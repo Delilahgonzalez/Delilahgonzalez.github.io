@@ -108,6 +108,9 @@
     .admin-panel label { display:block; margin:12px 0 5px; font-weight:bold; }
     .admin-panel input, .admin-panel textarea { width:100%; padding:11px; border:1px solid #e8bfd0; border-radius:10px; font:inherit; }
     .admin-panel button { margin-top:14px; border:0; cursor:pointer; }
+    .search-wrap { max-width:520px; margin:24px auto 10px; text-align:left; }
+    .search-wrap label { display:block; margin-bottom:7px; color:var(--pink-dark); font-weight:bold; }
+    .search-wrap input { width:100%; padding:13px 16px; border:2px solid #f2bfd2; border-radius:999px; font:inherit; color:var(--ink); background:white; }
     .product-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:18px; max-width:900px; margin:28px auto 0; text-align:left; }
     .product-card { background:white; border:1px solid #f4d4e0; border-radius:18px; padding:15px; overflow:hidden; }
     .product-card img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:12px; }
@@ -135,7 +138,7 @@
       <a href="#home">Home</a>
       <a href="#shop">Shop</a>
       <a href="#about">About</a>
-      <a class="cart-top-button" href="cart.html">🛒 View cart (<span id="cart-count">0</span>) · $<span id="header-subtotal">0.00</span></a>
+      <a class="cart-top-button" href="cart.html">🛒 Go to cart (<span id="cart-count">0</span>) · $<span id="header-subtotal">0.00</span></a>
       <button class="admin-link" type="button" onclick="toggleAdmin()">＋ Add product</button>
     </nav>
   </header>
@@ -167,6 +170,8 @@
     <section id="shop">
       <h2>Our Kawaii Shop 🎀</h2>
       <p class="intro">Something adorable is coming soon. We're waiting for our first collection!</p>
+      <div class="search-wrap"><label for="product-search">Search products</label><input id="product-search" type="search" placeholder="Search cute items... ♡" autocomplete="off"></div>
+      <p id="search-empty" class="intro" hidden>No matching products found. Try another search. ♡</p>
       <div id="product-grid" class="product-grid"></div>
       <div class="empty-shop" id="empty-shop">
         <div class="heart" aria-hidden="true">♡</div>
@@ -241,11 +246,15 @@ function getProducts() {
   } catch { return []; }
 }
 function renderProducts() {
-  const products = getProducts();
+  const allProducts = getProducts();
+  const term = (document.getElementById('product-search')?.value || '').trim().toLowerCase();
+  const products = allProducts.filter(product => (String(product.name || '') + ' ' + String(product.description || '')).toLowerCase().includes(term));
   const grid = document.getElementById('product-grid');
   const empty = document.getElementById('empty-shop');
   grid.innerHTML = '';
-  empty.style.display = products.length ? 'none' : 'block';
+  empty.style.display = allProducts.length ? 'none' : 'block';
+  const searchEmpty = document.getElementById('search-empty');
+  if (searchEmpty) searchEmpty.hidden = !(allProducts.length && !products.length);
   products.forEach(product => {
     const card = document.createElement('article');
     card.className = 'product-card';
@@ -258,6 +267,7 @@ function renderProducts() {
     card.append(img, title, desc, price, add); grid.append(card);
   });
 }
+document.getElementById('product-search').addEventListener('input', renderProducts);
 document.getElementById('product-form').addEventListener('submit', function(event) {
   event.preventDefault();
   const file = document.getElementById('product-photo').files[0];
