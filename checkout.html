@@ -33,7 +33,7 @@ label{display:block;font-weight:bold;margin:12px 0 5px}input,textarea{width:100%
 </section>
 </main>
 <script>
-function cart(){try{return JSON.parse(localStorage.getItem("kawaiiCart")||"[]").filter(x=>!(/sponge\\s*bob|spongebob/i.test(String(x.name||""))))}catch{return[]}}
+function cart(){try{return JSON.parse(localStorage.getItem("kawaiiCart")||"[]").filter(x=>!(/sponge\s*bob|spongebob/i.test(String(x.name||""))))}catch{return[]}}
 const items=cart(), lines=document.getElementById("order-lines");
 let total=0;
 items.forEach(item=>{const q=Number(item.quantity)||1,p=Number(item.price)||4;total+=q*p;const row=document.createElement("div");row.className="line";const name=document.createElement("span");name.textContent=item.name+" × "+q;const price=document.createElement("strong");price.textContent="$"+(q*p).toFixed(2);row.append(name,price);lines.append(row)});
